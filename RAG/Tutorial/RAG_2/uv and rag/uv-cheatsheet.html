@@ -1,0 +1,929 @@
+<title>uv — the cheatsheet</title>
+
+<style>
+  /* ---------------------------------------------------------------- tokens
+     Light palette lives on bare :root so the un-stamped (system) state
+     always resolves. Dark redefines ONLY tokens, twice: once for the OS
+     preference, once for the explicit stamp. */
+  :root {
+    --ground:      #F5F5F8;
+    --surface:     #FFFFFF;
+    --surface-2:   #EFEFF3;
+    --ink:         #1A1A21;
+    --ink-soft:    #43434F;
+    --muted:       #6C6C7A;
+    --rule:        #E0E0E7;
+    --rule-strong: #C9C9D4;
+
+    --accent:      #C2521C;   /* ember -- Rust heritage, on cool violet-grey */
+    --accent-ink:  #FFFFFF;
+    --accent-wash: #FAEDE6;
+
+    --add:         #14663F;   /* the "+" lines in real uv output */
+    --del:         #A32219;   /* the "-" lines */
+    --add-wash:    #E6F2EB;
+    --del-wash:    #FBEAE8;
+
+    --term-bg:     #1C1C24;
+    --term-ink:    #DCDCE6;
+    --term-muted:  #83839A;
+
+    --font-mono: ui-monospace, "Cascadia Code", "Cascadia Mono", "SF Mono",
+                 "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                 "Helvetica Neue", Arial, sans-serif;
+
+    --measure: 68ch;
+    --pad: clamp(1.1rem, 4vw, 2.5rem);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:      #101015;
+      --surface:     #191921;
+      --surface-2:   #21212B;
+      --ink:         #E9E9F0;
+      --ink-soft:    #BDBDCB;
+      --muted:       #8E8EA0;
+      --rule:        #2A2A36;
+      --rule-strong: #3C3C4C;
+
+      --accent:      #FF8A4F;
+      --accent-ink:  #1A1A21;
+      --accent-wash: #2E1D14;
+
+      --add:         #56D294;
+      --del:         #FF8078;
+      --add-wash:    #14261E;
+      --del-wash:    #2B1614;
+
+      --term-bg:     #08080C;
+      --term-ink:    #D6D6E2;
+      --term-muted:  #74748A;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground:      #101015;
+    --surface:     #191921;
+    --surface-2:   #21212B;
+    --ink:         #E9E9F0;
+    --ink-soft:    #BDBDCB;
+    --muted:       #8E8EA0;
+    --rule:        #2A2A36;
+    --rule-strong: #3C3C4C;
+
+    --accent:      #FF8A4F;
+    --accent-ink:  #1A1A21;
+    --accent-wash: #2E1D14;
+
+    --add:         #56D294;
+    --del:         #FF8078;
+    --add-wash:    #14261E;
+    --del-wash:    #2B1614;
+
+    --term-bg:     #08080C;
+    --term-ink:    #D6D6E2;
+    --term-muted:  #74748A;
+  }
+
+  /* ---------------------------------------------------------------- base */
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:focus-visible,
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+  code, kbd { font-family: var(--font-mono); }
+
+  /* ------------------------------------------------------------- shell */
+  .shell {
+    display: grid;
+    grid-template-columns: 1fr;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 var(--pad) 6rem;
+  }
+  @media (min-width: 1040px) {
+    .shell { grid-template-columns: 190px minmax(0, 1fr); gap: 3.5rem; }
+  }
+
+  /* ---------------------------------------------------------- side nav */
+  .rail { display: none; }
+  @media (min-width: 1040px) {
+    .rail {
+      display: block;
+      position: sticky;
+      top: 0;
+      align-self: start;
+      max-height: 100vh;
+      overflow-y: auto;
+      padding: 4.5rem 0 2rem;
+    }
+  }
+  .rail-title {
+    font-family: var(--font-mono);
+    font-size: .6875rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 .9rem;
+  }
+  .rail ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .1rem; }
+  .rail a {
+    display: block;
+    padding: .3rem 0 .3rem .75rem;
+    border-left: 2px solid var(--rule);
+    font-size: .8125rem;
+    line-height: 1.35;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+  .rail a:hover { color: var(--accent); border-left-color: var(--accent); }
+  .rail-num {
+    font-family: var(--font-mono);
+    font-size: .6875rem;
+    color: var(--muted);
+    margin-right: .4rem;
+  }
+
+  /* ------------------------------------------------------------- main */
+  main { min-width: 0; padding-top: 3rem; }
+  .flow > * + * { margin-top: 1.05rem; }
+  .flow p, .flow ul, .flow ol { max-width: var(--measure); }
+
+  /* ------------------------------------------------------------- hero */
+  .hero { padding: 1.5rem 0 2.5rem; border-bottom: 1px solid var(--rule); }
+
+  .wordmark {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: clamp(3.4rem, 13vw, 6.5rem);
+    line-height: .9;
+    letter-spacing: -.055em;
+    margin: 0;
+    color: var(--ink);
+  }
+  .wordmark .caret { color: var(--accent); }
+
+  .hero-sub {
+    font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+    line-height: 1.45;
+    color: var(--ink-soft);
+    max-width: 34ch;
+    margin: 1.1rem 0 0;
+    text-wrap: balance;
+  }
+  .hero-meta {
+    font-family: var(--font-mono);
+    font-size: .75rem;
+    letter-spacing: .04em;
+    color: var(--muted);
+    margin-top: 1.4rem;
+  }
+  .hero-grid { display: grid; gap: 2rem; align-items: end; }
+  @media (min-width: 780px) { .hero-grid { grid-template-columns: 1fr 1fr; } }
+
+  /* --------------------------------------------------------- terminal */
+  .term {
+    background: var(--term-bg);
+    color: var(--term-ink);
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: .8125rem;
+    line-height: 1.6;
+    padding: 1rem 1.1rem;
+    overflow-x: auto;
+    border: 1px solid var(--rule-strong);
+  }
+  .term pre { margin: 0; }
+  .term .c { color: var(--term-muted); }
+  .term .p { color: var(--accent); }
+  .term .plus { color: #56D294; }
+  .term .minus { color: #FF8078; }
+  .term .hi { color: #FFFFFF; font-weight: 600; }
+
+  /* -------------------------------------------------------- sections */
+  section { padding-top: 3.5rem; scroll-margin-top: 1.5rem; }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: .6875rem;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: block;
+    margin-bottom: .5rem;
+  }
+  .eyebrow .glyph { color: var(--accent); }
+
+  h2 {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: clamp(1.45rem, 3.2vw, 1.95rem);
+    letter-spacing: -.03em;
+    line-height: 1.15;
+    margin: 0 0 1.2rem;
+    text-wrap: balance;
+  }
+  h3 {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: -.01em;
+    margin: 2.2rem 0 .7rem;
+  }
+  h3:first-child { margin-top: 0; }
+
+  .lede { font-size: 1.0625rem; color: var(--ink-soft); max-width: var(--measure); }
+
+  /* ------------------------------------------------------------ rule */
+  .thesis {
+    border-left: 3px solid var(--accent);
+    background: var(--accent-wash);
+    padding: 1rem 1.2rem;
+    border-radius: 0 5px 5px 0;
+    max-width: var(--measure);
+  }
+  .thesis p { margin: 0; }
+  .thesis p + p { margin-top: .6rem; }
+
+  .note {
+    border-left: 2px solid var(--rule-strong);
+    padding: .1rem 0 .1rem 1rem;
+    color: var(--ink-soft);
+    max-width: var(--measure);
+    font-size: .9375rem;
+  }
+
+  /* --------------------------------------------------------- tables */
+  .tw { overflow-x: auto; margin-top: 1.1rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: .875rem; }
+  th, td { text-align: left; padding: .6rem .85rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: 0; }
+  th {
+    font-family: var(--font-mono);
+    font-size: .6875rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+    background: var(--surface-2);
+    white-space: nowrap;
+  }
+  td code {
+    font-size: .8125rem;
+    background: var(--surface-2);
+    padding: .1rem .35rem;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  td:first-child code { background: none; padding: 0; color: var(--accent); font-weight: 600; }
+  .yes { color: var(--add); font-weight: 700; }
+  .no  { color: var(--del); font-weight: 700; }
+  .num { font-variant-numeric: tabular-nums; white-space: nowrap; font-family: var(--font-mono); font-size: .8125rem; color: var(--muted); }
+
+  /* ---------------------------------------------------------- cards */
+  .pair { display: grid; gap: 1rem; margin-top: 1.2rem; }
+  @media (min-width: 700px) { .pair { grid-template-columns: 1fr 1fr; } }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 1.1rem 1.2rem;
+  }
+  .card-label {
+    font-family: var(--font-mono);
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    margin: 0 0 .15rem;
+  }
+  .card-role {
+    font-family: var(--font-mono);
+    font-size: .6875rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 .8rem;
+  }
+  .card pre {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: .78125rem;
+    line-height: 1.55;
+    overflow-x: auto;
+    color: var(--ink-soft);
+  }
+  .card.intent { border-top: 3px solid var(--rule-strong); }
+  .card.reality { border-top: 3px solid var(--accent); }
+
+  /* --------------------------------------------------------- reasons */
+  .reasons { list-style: none; margin: 1.2rem 0 0; padding: 0; display: grid; gap: .75rem; counter-reset: r; }
+  @media (min-width: 760px) { .reasons { grid-template-columns: 1fr 1fr; } }
+  .reasons li {
+    counter-increment: r;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: .9rem 1rem .9rem 2.9rem;
+    position: relative;
+    font-size: .9375rem;
+    line-height: 1.55;
+  }
+  .reasons li::before {
+    content: counter(r);
+    position: absolute;
+    left: 1rem;
+    top: .9rem;
+    font-family: var(--font-mono);
+    font-size: .8125rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .reasons strong { display: block; }
+
+  /* -------------------------------------------------------- timeline */
+  .tl { list-style: none; margin: 1.4rem 0 0; padding: 0; max-width: 46rem; }
+  .tl li {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: 0 1.1rem;
+    padding: 0 0 1.15rem 0;
+    position: relative;
+  }
+  .tl li::before {
+    content: "";
+    position: absolute;
+    left: 5.5rem;
+    top: .55rem;
+    bottom: -.2rem;
+    width: 1px;
+    background: var(--rule);
+    transform: translateX(-.55rem);
+  }
+  .tl li:last-child::before { display: none; }
+  .tl li::after {
+    content: "";
+    position: absolute;
+    left: 5.5rem;
+    top: .48rem;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--rule-strong);
+    transform: translateX(-.85rem);
+  }
+  .tl li.key::after { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+  .tl .yr {
+    font-family: var(--font-mono);
+    font-size: .8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    padding-top: .1rem;
+    text-align: right;
+  }
+  .tl li.key .yr { color: var(--accent); font-weight: 700; }
+  .tl .what { font-size: .9375rem; line-height: 1.5; }
+  .tl .gap { display: block; color: var(--muted); font-size: .84375rem; margin-top: .15rem; }
+
+  /* ---------------------------------------------------------- pills */
+  .five { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1.1rem; }
+  .five span {
+    font-family: var(--font-mono);
+    font-size: .8125rem;
+    font-weight: 600;
+    padding: .35rem .7rem;
+    border-radius: 4px;
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .diffline { font-family: var(--font-mono); font-size: .8125rem; }
+  .diffline .a { color: var(--add); }
+  .diffline .d { color: var(--del); }
+
+  /* --------------------------------------------------------- footer */
+  footer {
+    margin-top: 4.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+    font-size: .84375rem;
+    color: var(--muted);
+    max-width: var(--measure);
+  }
+  footer a { color: var(--muted); }
+  footer a:hover { color: var(--accent); }
+
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: clamp(1.05rem, 2.6vw, 1.4rem);
+    font-weight: 700;
+    line-height: 1.45;
+    letter-spacing: -.02em;
+    max-width: 30ch;
+    text-wrap: balance;
+    margin: 0;
+  }
+  .kicker em { font-style: normal; color: var(--accent); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+
+<div class="shell">
+
+  <nav class="rail" aria-label="Sections">
+    <p class="rail-title">Contents</p>
+    <ol>
+      <li><a href="#history"><span class="rail-num">01</span>Why uv exists</a></li>
+      <li><a href="#fast"><span class="rail-num">02</span>Why it's fast</a></li>
+      <li><a href="#model"><span class="rail-num">03</span>The mental model</a></li>
+      <li><a href="#commands"><span class="rail-num">04</span>Commands</a></li>
+      <li><a href="#scripts"><span class="rail-num">05</span>Single-file scripts</a></li>
+      <li><a href="#vscode"><span class="rail-num">06</span>uv in VS Code</a></li>
+      <li><a href="#mistakes"><span class="rail-num">07</span>Common mistakes</a></li>
+    </ol>
+  </nav>
+
+  <main>
+
+    <!-- ============================================================ hero -->
+    <header class="hero">
+      <div class="hero-grid">
+        <div>
+          <h1 class="wordmark">uv<span class="caret">_</span></h1>
+          <p class="hero-sub">One Rust-written tool that replaces pip, venv, pyenv, pipx, pip-tools and Poetry.</p>
+          <p class="hero-meta">MODULE 2 · COURSE INFRASTRUCTURE · CHEATSHEET</p>
+        </div>
+
+        <div class="term" role="img" aria-label="Terminal showing uv add requests resolving, preparing and installing five packages in about one second.">
+<pre><span class="p">&gt;</span> <span class="hi">uv add requests</span>
+<span class="c">Resolved 6 packages in 59ms</span>
+<span class="c">Prepared 1 package in 318ms</span>
+<span class="c">Installed 5 packages in 287ms</span>
+ <span class="plus">+ certifi==2026.7.22</span>
+ <span class="plus">+ charset-normalizer==3.5.1</span>
+ <span class="plus">+ idna==3.18</span>
+ <span class="plus">+ requests==2.34.2</span>
+ <span class="plus">+ urllib3==2.7.0</span></pre>
+        </div>
+      </div>
+    </header>
+
+    <!-- ========================================================= history -->
+    <section id="history" class="flow">
+      <span class="eyebrow"><span class="glyph">├──</span> 01</span>
+      <h2>Why uv exists</h2>
+
+      <div class="thesis">
+        <p>Python packaging is a 25-year argument about <strong>one question</strong>:</p>
+        <p class="kicker">“What, <em>exactly</em>, is installed?”</p>
+      </div>
+
+      <p class="lede">Every tool below is an attempt to answer it. Each answered a little better — and ran a little slower — until someone rewrote the answer in Rust.</p>
+
+      <ol class="tl">
+        <li>
+          <span class="yr">1998–07</span>
+          <span class="what"><code>distutils</code>, <code>easy_install</code>, eggs
+            <span class="gap">No uninstall. Barely any dependency metadata.</span></span>
+        </li>
+        <li class="key">
+          <span class="yr">2008</span>
+          <span class="what"><strong>pip</strong> + <strong>virtualenv</strong>
+            <span class="gap">Isolation solved for good. But <code>requirements.txt</code> is a wishlist, not a record — no lock, no hashes, no transitive pinning.</span></span>
+        </li>
+        <li>
+          <span class="yr">2012</span>
+          <span class="what">PEP 405 → <code>venv</code> enters the stdlib
+            <span class="gap">Isolation standardised; resolution didn't.</span></span>
+        </li>
+        <li>
+          <span class="yr">2016</span>
+          <span class="what"><strong>pipenv</strong> — <code>Pipfile.lock</code>
+            <span class="gap">First mainstream lockfile. Slow enough that people opted out.</span></span>
+        </li>
+        <li>
+          <span class="yr">2017–18</span>
+          <span class="what">PEP 518 → <code>pyproject.toml</code>; <strong>Poetry</strong>
+            <span class="gap">Right model, own resolver, own dialect, still slow.</span></span>
+        </li>
+        <li>
+          <span class="yr">2020</span>
+          <span class="what">pip gains a real backtracking resolver
+            <span class="gap">Finally correct. Now visibly slow.</span></span>
+        </li>
+        <li>
+          <span class="yr">2021</span>
+          <span class="what"><strong>PEP 621</strong> — the standard <code>[project]</code> table
+            <span class="gap">The shared foundation uv builds on.</span></span>
+        </li>
+        <li>
+          <span class="yr">2021</span>
+          <span class="what">conda → <strong>mamba</strong> (C++ solver)
+            <span class="gap">Proof a native-code solver is ~10× faster.</span></span>
+        </li>
+        <li>
+          <span class="yr">2022–23</span>
+          <span class="what">Astral founded; <strong>Ruff</strong> ships
+            <span class="gap">Proof people will switch tools for speed alone.</span></span>
+        </li>
+        <li class="key">
+          <span class="yr">Feb 2024</span>
+          <span class="what"><strong>uv 0.1</strong> — “a drop-in replacement for pip and pip-tools”
+            <span class="gap">Deliberately narrow: just <code>uv pip</code> and <code>uv venv</code>. Low switching cost, on purpose.</span></span>
+        </li>
+        <li class="key">
+          <span class="yr">Aug 2024</span>
+          <span class="what"><strong>uv 0.3</strong> — project management
+            <span class="gap"><code>init/add/sync/run/lock</code>, a real <code>uv.lock</code>, managed Pythons, <code>uv tool</code>, PEP 723 scripts. This is where uv became “Cargo for Python.”</span></span>
+        </li>
+        <li>
+          <span class="yr">2025 →</span>
+          <span class="what"><code>uv format</code>, broad adoption
+            <span class="gap">The default choice for new Python projects.</span></span>
+        </li>
+      </ol>
+
+      <h3>The requirements.txt problem, concretely</h3>
+      <div class="term"><pre><span class="c"># requirements.txt</span>
+langchain&gt;=0.3</pre></div>
+      <p>Install that today, on your laptop, and in CI next Tuesday — you get <strong>different versions</strong>. The file records what you asked for, never what you received. Most “works on my machine” bugs in Python trace back to this line.</p>
+    </section>
+
+    <!-- ============================================================ fast -->
+    <section id="fast" class="flow">
+      <span class="eyebrow"><span class="glyph">├──</span> 02</span>
+      <h2>Why it's fast</h2>
+      <p class="lede">Four separate reasons — not just “it's Rust”.</p>
+
+      <ol class="reasons">
+        <li><strong>Rust, and no startup tax</strong>No Python interpreter to boot on every invocation.</li>
+        <li><strong>A global content-addressed cache</strong>Packages hardlink into each <code>.venv</code>. The second install costs near-zero time <em>and</em> near-zero disk — ten projects using numpy store one copy.</li>
+        <li><strong>PubGrub resolution</strong>Fast backtracking, with conflict errors you can actually read.</li>
+        <li><strong>Parallel metadata fetch</strong>PEP 658/691 let uv read wheel metadata <em>without downloading the wheel</em>.</li>
+      </ol>
+
+      <p class="note">Reason 2 is the one people underestimate. Delete a <code>.venv</code>, run <code>uv sync</code>, and it comes back in about two seconds having downloaded nothing at all.</p>
+    </section>
+
+    <!-- =========================================================== model -->
+    <section id="model" class="flow">
+      <span class="eyebrow"><span class="glyph">├──</span> 03</span>
+      <h2>The mental model</h2>
+      <p class="lede">Everything uv does is these four files changing.</p>
+
+      <div class="tw">
+        <table>
+          <thead>
+            <tr><th>File</th><th>Owned by</th><th>Contains</th><th>Commit?</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>pyproject.toml</code></td><td>You</td><td>Declared intent — loose ranges</td><td class="yes">Yes</td></tr>
+            <tr><td><code>uv.lock</code></td><td>uv, never hand-edit</td><td>Resolved reality — exact versions + hashes, every platform</td><td class="yes">Yes</td></tr>
+            <tr><td><code>.python-version</code></td><td><code>uv python pin</code></td><td>Which interpreter</td><td class="yes">Yes</td></tr>
+            <tr><td><code>.venv/</code></td><td>uv, disposable</td><td>The materialized environment</td><td class="no">Never</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Intent vs. reality</h3>
+      <div class="pair">
+        <div class="card intent">
+          <p class="card-label">pyproject.toml</p>
+          <p class="card-role">What you want</p>
+<pre>[project]
+dependencies = [
+  "requests&gt;=2.32",
+]</pre>
+        </div>
+        <div class="card reality">
+          <p class="card-label">uv.lock</p>
+          <p class="card-role">What you got</p>
+<pre>name = "requests"
+version = "2.34.2"
+sdist = { url = "…",
+  hash = "sha256:a8d728…" }</pre>
+        </div>
+      </div>
+      <p>The first is negotiable. The second is a receipt — reproducible on any machine, any OS, any day.</p>
+
+      <h3>Two rules that matter more than any command</h3>
+
+      <div class="thesis">
+        <p><strong>1 · You never activate anything.</strong> No <code>Activate.ps1</code>. Prefix with <code>uv run</code> — it re-checks the environment against the lock before <em>every</em> command. Activation is state you can forget; <code>uv run</code> cannot drift.</p>
+      </div>
+
+      <div class="thesis">
+        <p><strong>2 · <code>uv sync</code> is declarative, and destructive on purpose.</strong> It makes <code>.venv</code> <em>exactly</em> match <code>uv.lock</code> — so it uninstalls anything you added by hand.</p>
+      </div>
+
+      <div class="term">
+<pre><span class="p">&gt;</span> <span class="hi">uv pip install tabulate</span>
+ <span class="plus">+ tabulate==0.10.0</span>
+
+<span class="p">&gt;</span> <span class="hi">uv sync</span>
+ <span class="minus">- tabulate==0.10.0</span>   <span class="c">← gone. the lockfile won.</span></pre>
+      </div>
+      <p>That's the feature, not a bug. <strong>Never <code>pip install</code> into a uv project</strong> — use <code>uv add</code>.</p>
+
+      <p class="note"><code>.venv</code> is a build artifact, not your project. When it misbehaves, delete it — <code>uv sync</code> rebuilds it from the lock in seconds.</p>
+    </section>
+
+    <!-- ======================================================== commands -->
+    <section id="commands" class="flow">
+      <span class="eyebrow"><span class="glyph">├──</span> 04</span>
+      <h2>Commands</h2>
+      <p class="lede">Five of them cover about 95% of daily work.</p>
+
+      <div class="five">
+        <span>uv init</span><span>uv add</span><span>uv sync</span><span>uv run</span><span>uv lock</span>
+      </div>
+
+      <h3>Starting a project</h3>
+      <div class="tw"><table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>uv init myapp --python 3.12</code></td><td><strong>Pin the version explicitly — always.</strong> Without it uv adopts the first interpreter on <code>PATH</code>, which is often an ancient Anaconda.</td></tr>
+          <tr><td><code>uv init --app</code></td><td>Application layout (the default) — a <code>main.py</code></td></tr>
+          <tr><td><code>uv init --lib</code></td><td>Library layout — <code>src/</code>, <code>py.typed</code>, a build backend</td></tr>
+          <tr><td><code>uv init --package</code></td><td>Installable / buildable; adds <code>[project.scripts]</code></td></tr>
+          <tr><td><code>uv init --bare</code></td><td>A <code>pyproject.toml</code> and nothing else</td></tr>
+          <tr><td><code>uv init --vcs none</code></td><td>Skip the automatic <code>git init</code></td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Dependencies</h3>
+      <div class="tw"><table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>uv add requests</code></td><td>Resolve + install + lock, in one step</td></tr>
+          <tr><td><code>uv add "rich&gt;=13,&lt;14"</code></td><td>With a constraint — quote it in PowerShell</td></tr>
+          <tr><td><code>uv add --dev pytest</code></td><td>Dev-only dependency</td></tr>
+          <tr><td><code>uv add --group docs mkdocs</code></td><td>A named dependency group</td></tr>
+          <tr><td><code>uv add --optional viz plotly</code></td><td>An optional extra for your users</td></tr>
+          <tr><td><code>uv add --editable ../mylib</code></td><td>Local package, editable mode</td></tr>
+          <tr><td><code>uv add -r requirements.txt</code></td><td>Bulk import from a legacy file</td></tr>
+          <tr><td><code>uv remove requests</code></td><td>Remove from <code>pyproject.toml</code>, lock <em>and</em> env</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Syncing &amp; locking</h3>
+      <div class="tw"><table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>uv sync</code></td><td>Make <code>.venv</code> exactly match the lock (includes <code>dev</code>)</td></tr>
+          <tr><td><code>uv sync --no-dev</code></td><td>Production / CI / Docker — prunes dev deps</td></tr>
+          <tr><td><code>uv sync --group docs</code></td><td>Include a named group</td></tr>
+          <tr><td><code>uv sync --all-groups</code></td><td>Include every group</td></tr>
+          <tr><td><code>uv sync --frozen</code></td><td>Fail if the lock is stale — <strong>use this in CI</strong></td></tr>
+          <tr><td><code>uv lock</code></td><td>Re-resolve; does not touch <code>.venv</code></td></tr>
+          <tr><td><code>uv lock --upgrade-package langchain</code></td><td>Upgrade exactly one package</td></tr>
+          <tr><td><code>uv lock --check</code></td><td>Verify the lock is current</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Running</h3>
+      <div class="tw"><table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>uv run main.py</code></td><td>Run a file in the project env</td></tr>
+          <tr><td><code>uv run pytest</code></td><td>Any installed entry point</td></tr>
+          <tr><td><code>uv run jupyter lab</code></td><td>Notebooks, no activation</td></tr>
+          <tr><td><code>uv run --with pandas python</code></td><td>Add a package for this one command only</td></tr>
+          <tr><td><code>uv run --isolated --no-project …</code></td><td>Ignore the project entirely</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Python versions <span class="num">(replaces pyenv)</span></h3>
+      <div class="tw"><table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>uv python list</code></td><td>Every Python uv can see or fetch — managed, system, and Anaconda</td></tr>
+          <tr><td><code>uv python install 3.12</code></td><td>Download a standalone build. No admin rights, never touches system Python</td></tr>
+          <tr><td><code>uv python pin 3.12</code></td><td>Write <code>.python-version</code></td></tr>
+          <tr><td><code>uv python find</code></td><td>Which interpreter would be used here</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Tools <span class="num">(replaces pipx)</span></h3>
+      <div class="tw"><table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>uvx ruff check .</code></td><td>Run a tool <strong>ephemerally</strong> — installs nothing</td></tr>
+          <tr><td><code>uv tool install ruff</code></td><td>Install persistently, onto your <code>PATH</code></td></tr>
+          <tr><td><code>uv tool list</code></td><td>What's installed</td></tr>
+          <tr><td><code>uv tool upgrade --all</code></td><td>Upgrade everything</td></tr>
+          <tr><td><code>uv tool uninstall ruff</code></td><td>Remove it</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="thesis">
+        <p><strong>The distinction people get wrong.</strong> A <em>library your code imports</em> goes in the project: <code>uv add ruff</code>. A <em>tool you run at a shell</em> gets its own isolated env: <code>uv tool install ruff</code>. <code>uvx</code> is shorthand for <code>uv tool run</code>.</p>
+      </div>
+
+      <h3>Inspecting</h3>
+      <div class="tw"><table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>uv tree</code></td><td>The full dependency graph</td></tr>
+          <tr><td><code>uv tree --depth 1</code></td><td>Direct dependencies only</td></tr>
+          <tr><td><code>uv tree --invert --package certifi</code></td><td><strong>“Why is this even installed?”</strong></td></tr>
+          <tr><td><code>uv tree --outdated</code></td><td>What has newer releases</td></tr>
+          <tr><td><code>uv export --format requirements-txt</code></td><td>Emit a <code>requirements.txt</code> for legacy tooling</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="term">
+<pre><span class="p">&gt;</span> <span class="hi">uv tree --invert --package certifi</span>
+certifi v2026.7.22
+└── requests v2.34.2
+    └── demo-app v0.1.0</pre>
+      </div>
+
+      <h3>The pip-compatible interface <span class="num">(the migration on-ramp)</span></h3>
+      <div class="tw"><table>
+        <thead><tr><th>uv</th><th>Replaces</th></tr></thead>
+        <tbody>
+          <tr><td><code>uv venv</code></td><td><code>python -m venv</code></td></tr>
+          <tr><td><code>uv pip install -r requirements.txt</code></td><td><code>pip install -r …</code></td></tr>
+          <tr><td><code>uv pip compile requirements.in</code></td><td><code>pip-compile</code></td></tr>
+          <tr><td><code>uv pip sync requirements.txt</code></td><td><code>pip-sync</code></td></tr>
+          <tr><td><code>uv pip list</code> / <code>freeze</code></td><td><code>pip list</code> / <code>freeze</code></td></tr>
+        </tbody>
+      </table></div>
+      <p class="note"><strong>Careful:</strong> <code>uv pip install</code> does <em>not</em> touch <code>pyproject.toml</code> or <code>uv.lock</code>. It's the old model with a fast engine — an on-ramp for legacy repos, not the destination.</p>
+
+      <h3>Everything else</h3>
+      <div class="tw"><table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>uv build</code></td><td>Build a wheel + sdist into <code>dist/</code> — <strong>needs a packaged project</strong>, see below</td></tr>
+          <tr><td><code>uv publish</code></td><td>Upload to PyPI</td></tr>
+          <tr><td><code>uv version --bump minor</code></td><td>Bump the project version</td></tr>
+          <tr><td><code>uv format</code></td><td>Format the project — Ruff's formatter, built in</td></tr>
+          <tr><td><code>uv cache dir / clean / prune</code></td><td>Manage the global cache</td></tr>
+          <tr><td><code>uv self update</code></td><td>Update uv itself</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Applications vs. packages — why <code>uv build</code> fails</h3>
+      <p><code>uv init --app</code> (the default) writes <strong>no <code>[build-system]</code></strong>. It's a project you <em>run</em>, not one you distribute. <code>uv build</code> then falls back to setuptools' flat-layout auto-discovery, which only succeeds when the folder holds exactly one top-level module — and dies as soon as there are two:</p>
+
+      <div class="term">
+<pre><span class="minus">error: Multiple top-level modules discovered in a
+flat-layout: ['analyze', 'main'].</span></pre>
+      </div>
+
+      <div class="tw"><table>
+        <thead><tr><th></th><th><code>--app</code> (default)</th><th><code>--package</code></th></tr></thead>
+        <tbody>
+          <tr><td>Layout</td><td><code>main.py</code> at the root</td><td><code>src/&lt;name&gt;/__init__.py</code></td></tr>
+          <tr><td><code>[build-system]</code></td><td>none</td><td><code>uv_build</code></td></tr>
+          <tr><td><code>uv run</code></td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+          <tr><td><code>uv build</code></td><td class="no">Fragile — setuptools autodiscovery</td><td class="yes">Reliable</td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="thesis">
+        <p><strong>Applications are for running; packages are for distributing.</strong> Choose <code>--package</code> at <code>init</code> time if you intend to publish. And keep standalone PEP 723 scripts <em>outside</em> a project folder — a stray <code>analyze.py</code> is exactly what triggers the error above.</p>
+      </div>
+    </section>
+
+    <!-- ========================================================= scripts -->
+    <section id="scripts" class="flow">
+      <span class="eyebrow"><span class="glyph">├──</span> 05</span>
+      <h2>Single-file scripts</h2>
+      <p class="lede">How do you share a 30-line script that needs <code>httpx</code>? Historically: a README, a requirements.txt, and hope. <strong>PEP 723</strong> puts the dependencies inside the file.</p>
+
+      <div class="term">
+<pre><span class="p">&gt;</span> <span class="hi">uv init --script analyze.py --python 3.12</span>
+<span class="p">&gt;</span> <span class="hi">uv add --script analyze.py httpx rich</span>
+<span class="p">&gt;</span> <span class="hi">uv run analyze.py</span></pre>
+      </div>
+
+      <p>Those commands write, and then read, this header:</p>
+
+      <div class="term">
+<pre><span class="c"># /// script</span>
+<span class="c"># requires-python = "&gt;=3.12"</span>
+<span class="c"># dependencies = [</span>
+<span class="c">#     "httpx&gt;=0.27",</span>
+<span class="c">#     "rich&gt;=13.0",</span>
+<span class="c"># ]</span>
+<span class="c"># ///</span>
+
+import httpx
+from rich import print
+
+print(httpx.get("https://pypi.org/pypi/uv/json").json()["info"]["version"])</pre>
+      </div>
+
+      <div class="thesis">
+        <p class="kicker">One file. No venv, no requirements.txt, <em>no install step.</em></p>
+        <p>Send it to anyone who has uv and it simply runs.</p>
+      </div>
+    </section>
+
+    <!-- ========================================================== vscode -->
+    <section id="vscode" class="flow">
+      <span class="eyebrow"><span class="glyph">├──</span> 06</span>
+      <h2>uv in VS Code</h2>
+
+      <h3>The interpreter gotcha</h3>
+      <p>VS Code auto-discovers a <code>.venv</code> <strong>only at the workspace root</strong>. If your project lives in a subfolder, <em>Python: Select Interpreter</em> will not offer it. Three ways out:</p>
+      <ol>
+        <li>Open the project folder directly as the workspace — simplest.</li>
+        <li><kbd>Ctrl+Shift+P</kbd> → <em>Python: Select Interpreter</em> → <strong>Enter interpreter path…</strong> → <code>.venv\Scripts\python.exe</code></li>
+        <li>For notebooks, register a named kernel — below.</li>
+      </ol>
+
+      <h3>Notebook kernels</h3>
+      <p>Register a subfolder venv once, from inside it, and it stays in the kernel picker:</p>
+      <div class="term">
+<pre><span class="p">&gt;</span> <span class="hi">uv run python -m ipykernel install --user \</span>
+<span class="hi">      --name module2-rag --display-name "Module 2 - RAG (uv 3.11)"</span></pre>
+      </div>
+      <p>Using <code>uv run</code> is what guarantees the <em>uv</em> environment gets registered, rather than whatever <code>python</code> happens to mean in that shell.</p>
+      <p class="note">Picker looks stale? <kbd>Ctrl+Shift+P</kbd> → <strong>Developer: Reload Window</strong>.</p>
+
+      <h3>Deactivate everything first</h3>
+      <p>Your prompt should show a bare path — no <code>(base)</code>, no <code>(some-venv)</code>. A still-active environment breaks uv in two distinct ways:</p>
+
+      <div class="tw"><table>
+        <thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>uvx</code> dies with <code>SyntaxError: Non-UTF-8 code … .exe</code></td>
+            <td>A <strong>conda env is active</strong> — conda's Python sits ahead of uv's on <code>PATH</code> and hijacks the console-script launcher</td>
+            <td><code>conda deactivate</code><br><span class="num">clearing PYTHONPATH does not help</span></td>
+          </tr>
+          <tr>
+            <td><code>uv pip install</code> reports a venv in a totally different project</td>
+            <td>A <strong>virtualenv is active</strong> — <code>uv pip</code> follows <code>$VIRTUAL_ENV</code> over your current directory</td>
+            <td><code>deactivate</code>, or pass <code>--python &lt;path&gt;\.venv</code></td>
+          </tr>
+        </tbody>
+      </table></div>
+
+      <div class="term">
+<pre><span class="p">&gt;</span> <span class="hi">conda deactivate</span>   <span class="c"># repeat until (base) is gone</span>
+<span class="p">&gt;</span> <span class="hi">deactivate</span>         <span class="c"># if a venv is also active</span>
+<span class="p">&gt;</span> <span class="hi">$env:VIRTUAL_ENV</span>   <span class="c"># must print nothing</span></pre>
+      </div>
+
+      <p class="note">Only the <code>uv pip</code> family follows activation. <code>uv add</code>, <code>uv sync</code> and <code>uv run</code> always follow the project — another reason to prefer them.</p>
+
+      <h3>Other Windows notes</h3>
+      <ul>
+        <li>Quote version constraints: <code>uv add "rich&gt;=13"</code>. A bare <code>&gt;</code> is a redirect in PowerShell.</li>
+      </ul>
+    </section>
+
+    <!-- ======================================================== mistakes -->
+    <section id="mistakes" class="flow">
+      <span class="eyebrow"><span class="glyph">└──</span> 07</span>
+      <h2>Common mistakes</h2>
+
+      <div class="tw"><table>
+        <thead><tr><th>Mistake</th><th>Why it hurts</th><th>Do instead</th></tr></thead>
+        <tbody>
+          <tr><td><code>pip install X</code></td><td>The next <code>uv sync</code> silently removes it</td><td><code>uv add X</code></td></tr>
+          <tr><td>Committing <code>.venv/</code></td><td>Huge, platform-specific, pointless</td><td>Gitignore it</td></tr>
+          <tr><td>Gitignoring <code>uv.lock</code></td><td>Throws away reproducibility — the whole point</td><td>Commit it</td></tr>
+          <tr><td>Hand-editing <code>uv.lock</code></td><td>Generated; your edits get overwritten</td><td>Edit <code>pyproject.toml</code>, then <code>uv lock</code></td></tr>
+          <tr><td><code>uv init</code> with no <code>--python</code></td><td>Adopts whatever's first on PATH</td><td><code>uv init x --python 3.12</code></td></tr>
+          <tr><td>Activating the venv</td><td>Works, but drifts — and <code>uv pip</code> will follow it into the wrong project</td><td><code>uv run …</code></td></tr>
+          <tr><td>Leaving conda <code>(base)</code> active</td><td>Conda's Python hijacks uv's console-script launchers; <code>uvx</code> stops working</td><td><code>conda deactivate</code></td></tr>
+          <tr><td><code>uv add</code> for a CLI tool</td><td>Pollutes the project environment</td><td><code>uv tool install</code></td></tr>
+        </tbody>
+      </table></div>
+
+      <div class="thesis" style="margin-top:2.2rem">
+        <p class="kicker"><code>pyproject.toml</code> is what you want, <code>uv.lock</code> is what you got, <code>.venv</code> is disposable, and you <em>never activate anything.</em></p>
+      </div>
+    </section>
+
+    <footer>
+      <p>Companion to the live demo runbook and lesson notebook · Module 2, RAG.<br>
+      Verified against uv 0.9.21 · VS Code 1.126.0 · Windows 11 · PowerShell.</p>
+      <p>Further reading:
+        <a href="https://docs.astral.sh/uv/">docs.astral.sh/uv</a> ·
+        <a href="https://peps.python.org/pep-0723/">PEP 723</a> ·
+        <a href="https://peps.python.org/pep-0621/">PEP 621</a>
+      </p>
+    </footer>
+
+  </main>
+</div>

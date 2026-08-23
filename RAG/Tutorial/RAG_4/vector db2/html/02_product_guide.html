@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product Guide</title>
+  <meta name="description" content="How to install, index, and query in ExampleCo.">
+  <link rel="canonical" href="https://example.co/docs/product-guide">
+  <meta property="og:title" content="Product Guide">
+  <meta property="og:description" content="How to install, index, and query in ExampleCo.">
+  <meta property="og:type" content="article">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Product Guide", "about": ["guide", "indexing", "querying"], "dateModified": "2025-10-24", "version": "1.0", "inLanguage": "en"}</script>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.55;margin:2rem auto;max-width:900px;padding:0 1rem;}
+    code, pre{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;}
+    pre{background:#f6f8fa;border:1px solid #eaecef;padding:1rem;overflow:auto;border-radius:8px;}
+    article{display:block;}
+    .toc{background:#fafafa;border:1px solid #eee;padding:1rem;border-radius:8px}
+    section{margin:2rem 0}
+    .callout{background:#fffbe6;border-left:4px solid #f0c36d;padding:0.75rem 1rem;border-radius:6px}
+    .meta{font-size:0.9rem;color:#666}
+  </style>
+</head>
+<body data-doc-tag="rag-sample">
+  <header class="meta">Last updated: 2025-10-24</header>
+  <article id="product-guide">
+    <h1>Product Guide</h1>
+    <nav class="toc" aria-label="Table of contents">
+      <ol>
+        <li><a href="#sec--QuickStart">QuickStart</a></li><li><a href="#sec--Indexing">Indexing</a></li><li><a href="#sec--Querying">Querying</a></li>
+      </ol>
+    </nav>
+    <section id="sec--QuickStart">
+  <h2>Quick Start</h2>
+  <ol>
+    <li data-chunk="QS-1">Create an API key in the dashboard.</li>
+    <li data-chunk="QS-2">Install the Python SDK.</li>
+    <li data-chunk="QS-3">Index your first documents.</li>
+  </ol>
+  <pre><code class="language-bash">pip install exampleco</code></pre>
+</section>
+<section id="sec--Indexing">
+  <h2>Indexing</h2>
+  <p data-chunk="Index-1">Use the <code>/v1/indexes</code> endpoint to create an index.</p>
+  <pre><code class="language-python">import exampleco as ex
+cli = ex.Client(api_key="...")
+cli.indexes.create(name="kb", metric="cosine", dimension=384)</code></pre>
+</section>
+<section id="sec--Querying">
+  <h2>Querying</h2>
+  <p data-chunk="Query-1">Query with a vector or text; include metadata filters to narrow results.</p>
+  <pre><code class="language-python">res = cli.query(
+    index="kb",
+    text="reset password policy",
+    top_k=5,
+    filter={"doc_type":"policy"}
+)</code></pre>
+</section>
+  </article>
+  <footer class="meta">© ExampleCo. This is a sample corpus for RAG pipelines.</footer>
+</body>
+</html>

@@ -1,0 +1,8 @@
+AI Ethics — Short Overview
+
+AI ethics covers principles and practices to ensure AI systems are fair, accountable, transparent, and aligned with human values. Key topics include bias mitigation, privacy preservation, model interpretability, informed consent for data use, and governance.
+
+Practical steps for ethical AI:
+- Audit datasets for representational bias.
+- Apply differential privacy or other privacy-preserving techniques when needed.
+- Provide clear documentation of intended use and limitations.

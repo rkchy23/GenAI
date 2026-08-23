@@ -1,0 +1,11 @@
+Introduction to RAG (Retrieval-Augmented Generation)
+
+Retrieval-Augmented Generation (RAG) combines retrieval systems and generative models. Instead of relying solely on a language model's parametric knowledge, RAG retrieves relevant documents from an external corpus at query time and conditions the generator on those retrieved documents. This approach helps improve factual accuracy, allows the system to use up-to-date information, and reduces hallucinations.
+
+Key concepts:
+- Retriever: a component that searches a vector database or document store to find relevant passages.
+- Generator: a language model (e.g., GPT-style) that composes an answer conditioned on retrieved documents.
+- Indexing: embedding documents into vectors and storing them in a vector database like Pinecone or FAISS.
+- Context window: the amount of text the generator can condition on. RAG helps extend effective context by retrieving only the most relevant pieces.
+
+Common applications include question answering, knowledge-grounded chatbots, and domain-specific assistants.

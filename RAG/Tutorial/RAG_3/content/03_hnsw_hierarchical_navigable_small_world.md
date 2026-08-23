@@ -234,15 +234,16 @@ a:hover{
     padding: 20px;
     border-radius: 12px;
     border: 1px solid #30363d;
-    margin: 30px 0;
+    margin: 30px auto;
+    max-width: auto;
     display: flex;
     justify-content: center;
 }
 
-.mermaid svg {
+/* .mermaid svg {
     max-width: 100% !important;
     height: auto !important;
-}
+} */
 
 /* Nodes Background & Borders */
 .mermaid .node rect,
@@ -498,7 +499,196 @@ When a new vector is inserted, the index draws a random maximum layer level $L$ 
 * A small fraction get $L = 1$.
 * An even smaller fraction get $L = 2$, and so on.
 
+```mermaid
+graph TD
+    subgraph LayerProbability ["Probability Distribution of Nodes by Layer"]
+        direction TB
+        NodeV["New Vector V"] --> ExpDecay["Draw Random Layer L"]
+        ExpDecay -->|P ≈ 90%| L0["L = 0 (Base Layer Only)"]
+        ExpDecay -->|P ≈ 9%| L1["L = 1 (Layers 1 and 0)"]
+        ExpDecay -->|P ≈ 0.9%| L2["L = 2 (Layers 2, 1, and 0)"]
+        ExpDecay -->|P ≈ 0.1%| L3["L >= 3 (Sparse Top Layers)"]
+    end
+```
+
 ### The Insertion Steps:
+
+```mermaid
+flowchart TD
+    Start([Insert New Vector V]) --> AssignL["1. Assign Max Layer L<br>via Exponential Decay"]
+    
+    AssignL --> Descent["2. Descent Phase (Layers Max_Layer down to L+1)<br>Start at top entry point.<br>Perform greedy search down to find the closest node."]
+    
+    Descent --> Wiring["3. Wiring Phase (Layers L down to 0)<br>For each layer, connect V to neighbors."]
+    
+    subgraph WiringDetail ["Wiring Step Details (Per Layer)"]
+        direction TB
+        Search["a. Candidate Search<br>Run beam search with width = efConstruction<br>to collect candidate neighbors"] 
+        --> Select["b. Neighbor Selection Heuristic<br>Choose up to M neighbors (M0 on Layer 0)<br>Diversify choices to prevent clumping"]
+        --> Link["c. Bidirectional Linking<br>Link V to chosen neighbors & add back-links.<br>Prune connections if degree limit is exceeded"]
+    end
+    
+    Wiring --> WiringDetail
+    WiringDetail --> UpdateEP{"4. Is L > current Max_Layer?"}
+    UpdateEP -->|Yes| NewEP["Update Index:<br>V becomes the new global entry point"] --> End([Done])
+    UpdateEP -->|No| End
+```
+
+#### Visual Step-by-Step Walkthrough
+
+Below is a step-by-step visual walkthrough of how a new vector is inserted. 
+
+* **Scenario**: Inserting a **New Vector V** 🌟 that gets assigned maximum layer **$L = 1$**. The current index already has layers up to **Layer 2**.
+
+> [!NOTE]
+> **Key Concepts to Remember Before Reading:**
+> * **Why do we assume $L = 1$?**  
+>   Every time a new vector is inserted, the index runs the random exponential decay formula, which might output any layer level (e.g. $L=0, 1, 2$, etc.). We assume $L=1$ as a middle-ground example to show both **Descent** (passing through Layer 2 without connecting) and **Wiring** (connecting on Layer 1 and Layer 0).
+> * **What is an "Entry Point"?**  
+>   1. **Global Entry Point**: The single node on the highest layer where all searches start. A node becomes the global entry point if its randomly drawn layer $L$ is higher than the current maximum layer in the index (meaning we expand the graph upwards).
+>   2. **Layer-Specific Entry Point**: The starting point for searching a lower layer. It is determined dynamically: the closest node found on Layer $k$ becomes the starting entry point for searching Layer $k-1$ when we drop down.
+
+---
+
+### Step 1: The Initial State
+We have an existing index. Our new vector **V** has drawn a random maximum layer level $L=1$. It will live on Layer 1 and Layer 0, but not on Layer 2.
+
+```mermaid
+graph TD
+    subgraph Layer2 ["Layer 2 (Highway)"]
+        L2_A["Node A"] --- L2_B["Node B (Entry Point)"]
+    end
+    subgraph Layer1 ["Layer 1 (State Route)"]
+        L1_A["Node A"] --- L1_B["Node B"]
+        L1_B --- L1_C["Node C"]
+    end
+    subgraph Layer0 ["Layer 0 (City Streets)"]
+        L0_A["Node A"] --- L0_B["Node B"]
+        L0_B --- L0_C["Node C"]
+        L0_C --- L0_D["Node D"]
+    end
+    NewNode["🌟 New Node V (L = 1)"]
+```
+*(Proceed to next step to start searching for where V belongs.)*
+
+---
+
+### Step 2: Descent Phase (Layer 2)
+We start searching at the entry point of the top layer (Layer 2, Node B). We want to find the closest node on Layer 2 to guide us down.
+
+```mermaid
+graph TD
+    subgraph Layer2 ["Layer 2 (Greedy Search)"]
+        L2_A["Node A"] --- L2_B["Node B (Start Search Here)"]
+        style L2_B fill:#f9f,stroke:#333,stroke-width:2px
+    end
+    subgraph Layer1 ["Layer 1"]
+        L1_A["Node A"] --- L1_B["Node B"]
+        L1_B --- L1_C["Node C"]
+    end
+    NewNode["🌟 New Node V"]
+    style NewNode fill:#f96,stroke:#333,stroke-width:4px
+    L2_B -.->|"Distance: 0.8"| NewNode
+    L2_A -.->|"Distance: 1.2"| NewNode
+```
+> [!NOTE]
+> **Action**: Node B is closer to V than Node A. We finish Layer 2 and drop down to Layer 1, using **Node B** as our starting point.
+
+---
+
+### Step 3: Descent Phase (Layer 1)
+We are now searching Layer 1, starting from Node B. We want to find the node closest to V.
+
+```mermaid
+graph TD
+    subgraph Layer2 ["Layer 2"]
+        L2_A["Node A"] --- L2_B["Node B"]
+    end
+    subgraph Layer1 ["Layer 1 (Greedy Search)"]
+        L1_A["Node A"] --- L1_B["Node B (Start Here)"]
+        L1_B --- L1_C["Node C"]
+        style L1_B fill:#f9f,stroke:#333,stroke-width:2px
+        style L1_C fill:#9f9,stroke:#333,stroke-width:2px
+    end
+    NewNode["🌟 New Node V"]
+    style NewNode fill:#f96,stroke:#333,stroke-width:4px
+    L1_B -.->|"Distance: 0.8"| NewNode
+    L1_C -.->|"Distance: 0.3"| NewNode
+```
+> [!NOTE]
+> **Action**: Node C is much closer to V than Node B. 
+> Since the new node belongs on Layer 1 ($L=1$), we stop the descent here. **Node C** is chosen as the starting point for wiring on Layer 1.
+
+---
+
+### Step 4: Wiring Phase (Layer 1)
+Now we insert V into Layer 1 and connect it.
+
+```mermaid
+graph TD
+    subgraph Layer1 ["Layer 1 (Wiring)"]
+        L1_A["Node A"] --- L1_B["Node B"]
+        L1_B --- L1_C["Node C"]
+        L1_C --- NewNode["🌟 V (Linked!)"]
+        style L1_C fill:#9f9,stroke:#333,stroke-width:2px
+        style NewNode fill:#f96,stroke:#333,stroke-width:4px
+    end
+```
+> [!NOTE]
+> **Action**: We run a candidate search around Node C. Node C is chosen as a neighbor. We create a bidirectional link: `V <---> C`.
+
+---
+
+### Step 5: Drop & Wiring Phase (Layer 0)
+We drop down to Layer 0. Starting at Node C, we look for neighbors for V on Layer 0.
+
+```mermaid
+graph TD
+    subgraph Layer0 ["Layer 0 (Wiring)"]
+        L0_A["Node A"] --- L0_B["Node B"]
+        L0_B --- L0_C["Node C"]
+        L0_C --- L0_D["Node D"]
+        style L0_C fill:#9f9,stroke:#333,stroke-width:2px
+        style L0_D fill:#9f9,stroke:#333,stroke-width:2px
+        
+        L0_C --- NewNode["🌟 V (Linked!)"]
+        L0_D --- NewNode
+        style NewNode fill:#f96,stroke:#333,stroke-width:4px
+    end
+```
+> [!NOTE]
+> **Action**: We find that Node C and Node D are the best neighbors on Layer 0. We wire `V <---> C` and `V <---> D`.
+
+---
+
+### Step 6: Completed Graph
+The new node V is now fully integrated into the index!
+
+```mermaid
+graph TD
+    subgraph Layer2 ["Layer 2"]
+        L2_A["Node A"] --- L2_B["Node B"]
+    end
+    subgraph Layer1 ["Layer 1"]
+        L1_A["Node A"] --- L1_B["Node B"]
+        L1_B --- L1_C["Node C"]
+        L1_C --- L1_V["🌟 V"]
+        style L1_V fill:#f96,stroke:#333,stroke-width:2px
+    end
+    subgraph Layer0 ["Layer 0"]
+        L0_A["Node A"] --- L0_B["Node B"]
+        L0_B --- L0_C["Node C"]
+        L0_C --- L0_D["Node D"]
+        L0_C --- L0_V["🌟 V"]
+        L0_D --- L0_V["🌟 V"]
+        style L0_V fill:#f96,stroke:#333,stroke-width:2px
+    end
+```
+> [!TIP]
+> Now that V is connected, future searches starting from the top layer will be able to reach V via the shortcut edges.
+
+---
+
 1. **Descent**: Start at the top layer entry point and perform a greedy descent down to layer $L+1$ to find the closest entry node near the insertion point.
 2. **Wiring (Layers $L$ down to $0$)**:
    * **Candidate Search**: At each layer where the new node lives, run a best-first beam search (using width $efConstruction$) to gather candidates.
@@ -516,20 +706,68 @@ To balance build speed, memory consumption, and query accuracy, developers tune 
 * **What it is**: The maximum number of bidirectional connections (edges) each node can store on upper layers. On Layer 0, the cap is $M_0 \approx 2 \times M$.
 * **Trade-off**:
   * **Larger $M$**: Denser graph, richer paths, higher search recall, but uses significantly more memory.
-  * **Smaller $M$**: Sparser graph, faster builds, lower memory footprint, but the graph can become "stringy", reducing recall.
+  * **Smaller $M$**: Sparser graph, faster builds, lower memory footprint, but the graph can become "stringy" and harder to navigate.
   * *Typical Range*: $16$ to $64$.
 
-### $efConstruction$ (Build-Time Search Breadth)
-* **What it is**: The number of candidate neighbors evaluated during node insertion.
-* **Trade-off**:
-  * **Larger $efConstruction$**: More thorough neighbor search during build, yielding better graph navigation paths and higher recall, but increases build time.
-  * *Typical Range*: $64$ to $200$.
+```mermaid
+graph TD
+    subgraph SparseGraph ["Low M (Sparser Graph) - Fast, low memory, but fewer paths"]
+        A1["Node A"] --- B1["Node B"]
+        B1 --- C1["Node C"]
+        C1 --- D1["Node D"]
+        D1 --- E1["Node E"]
+        style A1 fill:#161b22,stroke:#f85149
+        style B1 fill:#161b22,stroke:#f85149
+        style C1 fill:#161b22,stroke:#f85149
+        style D1 fill:#161b22,stroke:#f85149
+        style E1 fill:#161b22,stroke:#f85149
+    end
 
-### $efSearch$ (Query-Time Search Breadth)
-* **What it is**: The size of the candidate list evaluated during search traversal.
+    subgraph DenseGraph ["High M (Denser Graph) - Slow, high memory, but rich paths"]
+        A2["Node A"] --- B2["Node B"]
+        A2 --- C2["Node C"]
+        A2 --- D2["Node D"]
+        B2 --- C2["Node C"]
+        B2 --- E2["Node E"]
+        C2 --- D2["Node D"]
+        C2 --- E2["Node E"]
+        D2 --- E2["Node E"]
+        style A2 fill:#161b22,stroke:#3fb950
+        style B2 fill:#161b22,stroke:#3fb950
+        style C2 fill:#161b22,stroke:#3fb950
+        style D2 fill:#161b22,stroke:#3fb950
+        style E2 fill:#161b22,stroke:#3fb950
+    end
+```
+
+---
+
+### $efConstruction$ and $efSearch$ (Search Breadth)
+* **$efConstruction$ (Build-time)**: The number of candidate neighbors evaluated during node insertion.
+* **$efSearch$ (Query-time)**: The size of the candidate list evaluated during search traversal.
 * **Trade-off**:
-  * **Larger $efSearch$**: Higher query accuracy (closer to exact search), but increases search latency.
-  * *Rule of Thumb*: Often set to $5\times$ to $10\times$ the requested top-$k$ limit (e.g., if top-$k=10$, set $efSearch=64$).
+  * **Larger $ef$**: Keeps a larger queue of candidate nodes to explore. This prevents the search from getting stuck in "local minima" (dead ends) and yields high accuracy/recall, but increases latency.
+  * *Typical Range for $efConstruction$*: $64$ to $200$.
+  * *Typical Range for $efSearch$*: often set dynamically to $5\times$ to $10\times$ the requested top-$k$ limit (e.g. $efSearch=64$ for $k=10$).
+
+```mermaid
+graph TD
+    subgraph LowEF ["Low ef (ef = 1) - Greedy Search"]
+        direction TB
+        Start1([Query Q]) --> Node1["Current Node (Best Node)"]
+        Node1 -->|Only follow single closest neighbor| Node2["Next Node (Dead End)"]
+        Node2 -->|Stuck! Cannot back-track| End1([Finish - Missed True Nearest Neighbor])
+        style Node2 fill:#161b22,stroke:#f85149
+    end
+
+    subgraph HighEF ["High ef (ef = 4) - Beam Search"]
+        direction TB
+        Start2([Query Q]) --> Queue["Active Search Queue: [Node A, Node B, Node C, Node D]"]
+        Queue -->|Track and explore all 4 in parallel| Paths["Multiple Parallel Paths Explorations"]
+        Paths -->|Finds best path| End2([Finish - Successfully Found True Nearest Neighbor])
+        style End2 fill:#161b22,stroke:#3fb950
+    end
+```
 
 ---
 

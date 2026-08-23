@@ -1,0 +1,5 @@
+Tesla Case Study (short)
+
+Tesla, Inc. is an electric vehicle and clean energy company founded in 2003. Tesla's strategy combined vertical integration, over-the-air software updates, and aggressive investment in battery technology to scale production of electric vehicles. The company's product portfolio includes multiple electric vehicle models, energy storage products, and solar energy solutions.
+
+In a RAG context, a Tesla case study document could contain product specs, press releases, and performance data that a retrieval system could surface when answering questions about Tesla's vehicles or energy products. Embedding such documents helps a chatbot respond with specific figures and citations.

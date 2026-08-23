@@ -1,0 +1,13 @@
+Pinecone Quickstart
+
+Pinecone is a managed vector database that stores numeric vector embeddings and provides fast similarity search. Basic steps to use Pinecone:
+
+1. Create an API key from the Pinecone console and set it as an environment variable (PINECONE_API_KEY).
+2. Create an index with an appropriate dimension matching your embedding model (e.g., 384 for some MiniLM models).
+3. Embed your documents using an embeddings model and upsert them into the index with metadata.
+4. Query the index with an embedded query vector to retrieve nearest neighbors.
+
+Tips:
+- Use cosine similarity for semantic similarity when embeddings are normalized or not length-sensitive.
+- Batch upsert operations to reduce network overhead.
+- Store provenance metadata (source filename, chunk index) to help trace answers back to sources.

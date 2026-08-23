@@ -1,0 +1,10 @@
+Document chunking strategies
+
+When preparing documents for embedding and indexing, it's common to split long documents into chunks. Chunking strategies:
+
+- Fixed-length token chunks: split on approximate token counts to keep each chunk within model context limits.
+- Overlapping chunks: include some overlap between neighboring chunks to preserve context across boundaries.
+- Semantic splits: split on paragraph or section boundaries when available (headings, newlines).
+- Hybrid: combine semantic splits with token/windowed chunking to balance coherence and size.
+
+Chunk metadata should include the original document id, chunk index, and optionally the character or token offsets.

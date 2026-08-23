@@ -1,0 +1,7 @@
+LLaMA (Large Language Model Meta AI) — Brief Overview
+
+LLaMA is a family of foundation language models released by Meta (Facebook) that demonstrated strong performance on research benchmarks. LLaMA models are available in several sizes, and have been used as base models for fine-tuning and instruction tuning.
+
+Notes:
+- Typically used in research and fine-tuning scenarios.
+- Licensing and usage details should be checked for commercial use.

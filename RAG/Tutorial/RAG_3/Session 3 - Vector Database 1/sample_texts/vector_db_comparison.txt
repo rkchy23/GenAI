@@ -1,0 +1,9 @@
+Vector Database Comparison — FAISS vs Pinecone vs Milvus
+
+FAISS: an open-source library optimized for efficient similarity search. Great for local, high-performance use and customization. Needs manual management (persistence, scaling).
+
+Pinecone: managed vector DB with hosted indexing, scaling, and a simple API. Good for production deployments where operational overhead should be minimal.
+
+Milvus: open-source vector DB designed for scale with features like distributed indexes and persistence. It fits between FAISS (library) and Pinecone (managed service) in terms of ops complexity and capabilities.
+
+Choice depends on needs: local experiments (FAISS), managed production (Pinecone), or self-hosted scaled deployments (Milvus).

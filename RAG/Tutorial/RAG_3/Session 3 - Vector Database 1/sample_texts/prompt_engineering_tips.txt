@@ -1,0 +1,7 @@
+Prompt Engineering Tips — Short List
+
+- Be explicit about the desired format and constraints.
+- Provide examples when possible (few-shot prompting).
+- Use step-by-step instructions for complex reasoning tasks.
+- Limit the context to relevant information and avoid noisy data.
+- When using RAG, include clear citation requirements and provenance in the prompt.

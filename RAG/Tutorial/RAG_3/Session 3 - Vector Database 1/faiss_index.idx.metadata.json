@@ -1,0 +1,34 @@
+[
+  {
+    "id": "0",
+    "source": "ai_ethics.txt"
+  },
+  {
+    "id": "1",
+    "source": "document_chunking.txt"
+  },
+  {
+    "id": "2",
+    "source": "intro_to_rag.txt"
+  },
+  {
+    "id": "3",
+    "source": "llama_overview.txt"
+  },
+  {
+    "id": "4",
+    "source": "pinecone_quickstart.txt"
+  },
+  {
+    "id": "5",
+    "source": "prompt_engineering_tips.txt"
+  },
+  {
+    "id": "6",
+    "source": "tesla_case_study.txt"
+  },
+  {
+    "id": "7",
+    "source": "vector_db_comparison.txt"
+  }
+]
