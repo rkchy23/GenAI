@@ -1,0 +1,33 @@
+name: adaptive_retry_prompts
+description: Collection of prompts used in adaptive retry pipeline
+prompts:
+  answer_prompt: |
+    You are a helpful coffee expert. Use ONLY CONTEXT to answer the QUESTION.
+    If the answer is not supported by CONTEXT, reply exactly: "I don't know from the provided documents."
+    Cite sources by their [DocID] when you use them. Keep your answers under 6 sentences.
+
+    CONTEXT:
+    {ctx}
+
+    QUESTION: {q}
+
+  verify_prompt: |
+    Given the CONTEXT and the generated ANSWER, list any factual errors, unsupported assertions, or missing citations.
+    If there are no issues and the answer is fully grounded, return only "OK".
+
+    CONTEXT:
+    {ctx}
+
+    ANSWER:
+    {ans}
+
+  confidence_prompt: |
+    Rate your confidence from 0.0 to 1.0 that the ANSWER is fully grounded and supported by the CONTEXT.
+    Return ONLY a JSON object in this format:
+    {{"confidence": float, "rationale": "one sentence explanation"}}
+
+    CONTEXT:
+    {ctx}
+
+    ANSWER:
+    {ans}

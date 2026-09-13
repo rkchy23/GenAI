@@ -20,8 +20,8 @@ By the end of this session, you will be able to:
 ## Submodule Navigation Index
 
 ### 📂 [Module 1: How the Web Works: The Lifecycle of a Web Request](file:///C:/Rajesh/Aprompt%20Engineering/PromptEngineering/4.Basic%20Understanding%20of%20API/01_how_the_web_works.md)
-*   **Concepts covered:** DNS resolution (translating names to IP addresses); the TCP three-way handshake (SYN, SYN-ACK, ACK); data packets (header vs. payload); IP vs. MAC addresses; packet reassembly; and connection termination (FIN-ACK).
-*   **Key focus:** The step-by-step lifecycle of how a client establishes a socket and exchanges data with a server.
+*   **Concepts covered:** DNS resolution; TCP three-way handshake (SYN, SYN-ACK, ACK); **TLS/SSL & mTLS cryptographic handshakes**; encrypted data packets (header vs. payload); IP vs. MAC addresses; sequence diagram; and **Transport Security (TLS/mTLS) vs. Application Security (JWS/JWE)**.
+*   **Key focus:** The complete 6-step lifecycle of an encrypted HTTPS web request from DNS lookup to connection termination.
 
 ### 📂 [Module 2: Client-Server Architecture & API Fundamentals](file:///C:/Rajesh/Aprompt%20Engineering/PromptEngineering/4.Basic%20Understanding%20of%20API/02_client_server_architecture_and_api_fundamentals.md)
 *   **Concepts covered:** The request-response cycle; role separation between local devices and remote servers; the restaurant dining analogy; and APIs as abstraction layers.
