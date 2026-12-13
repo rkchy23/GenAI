@@ -1,3 +1,446 @@
+<style>
+    /* ===================================================
+   Modern Markdown Documentation Theme
+   Inspired by GitHub + VS Code Dark
+=================================================== */
+
+:root{
+    --bg:#0d1117;
+    --card:#161b22;
+    --border:#30363d;
+
+    --text:#e6edf3;
+    --muted:#8b949e;
+
+    --blue:#58a6ff;
+    --green:#3fb950;
+    --yellow:#d29922;
+    --red:#f85149;
+    --purple:#bc8cff;
+    --cyan:#79c0ff;
+
+    --code-bg:#161b22;
+    --inline-code:#79c0ff;
+}
+
+body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:
+        "Segoe UI",
+        Roboto,
+        Helvetica,
+        Arial,
+        sans-serif;
+
+    line-height:1.8;
+    max-width:1100px;
+    margin:auto;
+    padding:50px;
+}
+
+/* ===========================================
+   HEADINGS
+=========================================== */
+
+h1{
+    color:var(--blue);
+    border-bottom:3px solid var(--blue);
+    padding-bottom:12px;
+    margin-top:60px;
+    font-size:42px;
+}
+
+h2{
+    color:var(--green);
+    border-left:6px solid var(--green);
+    padding-left:15px;
+    margin-top:45px;
+    font-size:30px;
+}
+
+h3{
+    color:var(--yellow);
+    margin-top:35px;
+    font-size:24px;
+}
+
+h4{
+    color:var(--purple);
+    margin-top:30px;
+}
+
+/* ===========================================
+   PARAGRAPH
+=========================================== */
+
+p{
+    font-size:18px;
+    color:var(--text);
+}
+
+/* ===========================================
+   LISTS
+=========================================== */
+
+ul{
+    margin-left:25px;
+}
+
+li{
+    margin:10px 0;
+}
+
+/* ===========================================
+   TABLES
+=========================================== */
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin:30px 0;
+    overflow:hidden;
+    border-radius:10px;
+}
+
+th{
+    background:#1f6feb;
+    color:white;
+    padding:15px;
+    text-align:left;
+}
+
+td{
+    background:#161b22;
+    padding:14px;
+    border:1px solid #30363d;
+}
+
+tr:nth-child(even) td{
+    background:#21262d;
+}
+
+/* ===========================================
+   BLOCKQUOTE
+=========================================== */
+
+blockquote{
+    border-left:6px solid var(--blue);
+    background:#161b22;
+    padding:20px;
+    border-radius:8px;
+    color:#c9d1d9;
+    margin:25px 0;
+}
+
+/* ===========================================
+   CODE BLOCK
+=========================================== */
+
+pre{
+    background:var(--code-bg);
+    border-radius:10px;
+    border:1px solid var(--border);
+    padding:20px;
+    overflow:auto;
+    font-size:15px;
+}
+
+code{
+    font-family:
+        Consolas,
+        "Courier New",
+        monospace;
+}
+
+:not(pre)>code{
+    background:#21262d;
+    color:var(--inline-code);
+    padding:4px 8px;
+    border-radius:6px;
+}
+
+/* ===========================================
+   HORIZONTAL LINE
+=========================================== */
+
+hr{
+    border:none;
+    height:2px;
+    background:#30363d;
+    margin:60px 0;
+}
+
+/* ===========================================
+   LINKS
+=========================================== */
+
+a{
+    color:#58a6ff;
+    text-decoration:none;
+}
+
+a:hover{
+    text-decoration:underline;
+}
+
+/* ===========================================
+   NOTES
+=========================================== */
+
+.note{
+    background:#0f3d2e;
+    border-left:6px solid #3fb950;
+    padding:20px;
+    border-radius:8px;
+}
+
+.warning{
+    background:#472800;
+    border-left:6px solid #d29922;
+    padding:20px;
+    border-radius:8px;
+}
+
+.danger{
+    background:#4b1113;
+    border-left:6px solid #f85149;
+    padding:20px;
+    border-radius:8px;
+}
+
+/* ===========================================
+   SCROLLBAR
+=========================================== */
+
+::-webkit-scrollbar{
+    width:10px;
+}
+
+::-webkit-scrollbar-thumb{
+    background:#444;
+    border-radius:10px;
+}
+
+::-webkit-scrollbar-track{
+    background:#111;
+}
+
+/* ===========================================
+   MERMAID DIAGRAMS STYLING (DARK MODE)
+=========================================== */
+.mermaid {
+    background: #0d1117 !important;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1px solid #30363d;
+    margin: 30px 0;
+    display: flex;
+    justify-content: center;
+}
+
+.mermaid svg {
+    max-width: 100% !important;
+    height: auto !important;
+}
+
+/* Nodes Background & Borders */
+.mermaid .node rect,
+.mermaid .node circle,
+.mermaid .node polygon,
+.mermaid .node path,
+.mermaid .node ellipse {
+    fill: #161b22 !important;
+    stroke: #30363d !important;
+    stroke-width: 1.5px !important;
+}
+
+/* Node Text Color */
+.mermaid .node .label,
+.mermaid .node text,
+.mermaid .node span,
+.mermaid .node div {
+    color: #e6edf3 !important;
+    fill: #e6edf3 !important;
+}
+
+/* Default Subgraphs (Clusters) */
+.mermaid .cluster rect {
+    fill: #0d1117 !important;
+    stroke: #30363d !important;
+    stroke-width: 2px !important;
+}
+
+.mermaid .cluster .label,
+.mermaid .cluster text {
+    fill: #8b949e !important;
+    color: #8b949e !important;
+    font-weight: bold !important;
+}
+
+/* Custom Colored Subgraphs (Red/Green) */
+.mermaid .cluster[id*="Without_RAG"] rect,
+.mermaid .cluster[id*="Static_Embeddings"] rect {
+    fill: #2d1a1a !important;
+    stroke: #f85149 !important;
+}
+.mermaid .cluster[id*="Without_RAG"] .label,
+.mermaid .cluster[id*="Without_RAG"] text,
+.mermaid .cluster[id*="Static_Embeddings"] .label,
+.mermaid .cluster[id*="Static_Embeddings"] text {
+    fill: #f85149 !important;
+    color: #f85149 !important;
+}
+
+.mermaid .cluster[id*="With_RAG"] rect,
+.mermaid .cluster[id*="Contextual_Embeddings"] rect {
+    fill: #0f3d2e !important;
+    stroke: #3fb950 !important;
+}
+.mermaid .cluster[id*="With_RAG"] .label,
+.mermaid .cluster[id*="With_RAG"] text,
+.mermaid .cluster[id*="Contextual_Embeddings"] .label,
+.mermaid .cluster[id*="Contextual_Embeddings"] text {
+    fill: #3fb950 !important;
+    color: #3fb950 !important;
+}
+
+/* Connecting Lines & Arrows */
+.mermaid .edgePath .path {
+    stroke: #8b949e !important;
+    stroke-width: 1.8px !important;
+}
+
+.mermaid .marker,
+.mermaid marker {
+    fill: #8b949e !important;
+    stroke: #8b949e !important;
+}
+
+/* Edge Labels (Text on Lines) */
+.mermaid .edgeLabel text,
+.mermaid .edgeLabel span {
+    fill: #e6edf3 !important;
+    color: #e6edf3 !important;
+}
+
+.mermaid .edgeLabel rect {
+    fill: #0d1117 !important;
+    stroke: none !important;
+}
+
+/* Timeline & Sequence Diagram Specifics */
+.mermaid .actor {
+    stroke: #388bfd !important;
+    fill: #161b22 !important;
+    rx: 6px;
+    ry: 6px;
+}
+.mermaid text.actor,
+.mermaid text.actor > tspan {
+    fill: #e6edf3 !important;
+    stroke: none !important;
+    font-weight: 600 !important;
+}
+.mermaid .actor-line {
+    stroke: #30363d !important;
+    stroke-width: 1.5px !important;
+}
+.mermaid .messageLine0,
+.mermaid .messageLine1 {
+    stroke: #8b949e !important;
+    stroke-width: 1.5px !important;
+}
+.mermaid .messageText {
+    fill: #e6edf3 !important;
+    stroke: none !important;
+}
+.mermaid #arrowhead,
+.mermaid #crosshead,
+.mermaid #filled-head {
+    fill: #8b949e !important;
+    stroke: #8b949e !important;
+}
+.mermaid .sequenceNumber {
+    fill: #ffffff !important;
+    font-weight: 700 !important;
+}
+.mermaid .note {
+    fill: #161b22 !important;
+    stroke: #388bfd !important;
+    stroke-width: 1.2px !important;
+}
+.mermaid .noteText,
+.mermaid .noteText > tspan {
+    fill: #e6edf3 !important;
+    color: #e6edf3 !important;
+    stroke: none !important;
+    font-weight: 600 !important;
+}
+.mermaid .labelBox {
+    fill: #161b22 !important;
+    stroke: #58a6ff !important;
+}
+.mermaid .labelText,
+.mermaid .labelText > tspan {
+    fill: #58a6ff !important;
+    stroke: none !important;
+    font-weight: 600 !important;
+}
+.mermaid .loopText,
+.mermaid .loopText > tspan {
+    fill: #79c0ff !important;
+    stroke: none !important;
+    font-weight: 600 !important;
+}
+.mermaid .loopLine {
+    stroke: #58a6ff !important;
+    stroke-width: 1.5px !important;
+}
+.mermaid .section {
+    stroke: #30363d !important;
+    fill: #0d1117 !important;
+}
+
+/* ===========================================
+   CODE BLOCKS HIGH CONTRAST (DARK MODE FIX)
+=========================================== */
+pre, pre code {
+    color: #e6edf3 !important;
+}
+
+/* Ensure variables, operators, and punctuation are readable in dark mode */
+.token.operator,
+.token.punctuation,
+.token.property,
+.token.variable,
+.token.class-name,
+.token.constant,
+.token.symbol,
+.token.tag,
+.token.attr-name,
+.token.selector,
+.token.namespace,
+.token.plain-text,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-attribute,
+.hljs-tag,
+.hljs-regexp,
+.hljs-link,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-punctuation,
+.hljs-operator {
+    color: #e6edf3 !important;
+}
+
+.token.punctuation,
+.hljs-punctuation {
+    color: #8b949e !important; /* Muted grey for brackets/colons */
+}
+</style>
 # Module 1: How the Web Works: The Lifecycle of a Web Request
 
 ## Objective
@@ -24,53 +467,53 @@ This process spans multiple layers of the **OSI / Internet Protocol Stack**—fr
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Client as Client (Browser / API Client)
+    participant Client as Client (Browser / API Client)
     participant DNS as DNS Resolver
     participant Server as Web / API Server (Port 443)
 
     %% Phase 1: DNS Resolution
-    rect rgb(235, 245, 255)
+    rect rgb(22, 37, 56)
     note over Client, DNS: Phase 1: DNS Resolution
-    Client->>DNS: 1. Query IP for domain (e.g., api.example.com)
-    DNS-->>Client: 2. Return Destination IP (e.g., 142.250.190.36)
+    Client->>DNS: Query IP for domain (e.g., api.example.com)
+    DNS-->>Client: Return Destination IP (e.g., 142.250.190.36)
     end
 
     %% Phase 2: TCP Handshake
-    rect rgb(240, 255, 240)
+    rect rgb(19, 40, 30)
     note over Client, Server: Phase 2: TCP Handshake (Layer 4 - Transport)
-    Client->>Server: 3. SYN (Synchronize sequence number)
-    Server-->>Client: 4. SYN-ACK (Acknowledge & send server sequence)
-    Client->>Server: 5. ACK (Connection Established)
+    Client->>Server: SYN (Synchronize sequence number)
+    Server-->>Client: SYN-ACK (Acknowledge & send server sequence)
+    Client->>Server: ACK (Connection Established)
     end
 
     %% Phase 3: TLS / mTLS Handshake
-    rect rgb(255, 245, 235)
+    rect rgb(42, 36, 22)
     note over Client, Server: Phase 3: TLS / mTLS Security Handshake (Layer 5)
-    Client->>Server: 6. Client Hello (Supported TLS version & cipher suites)
-    Server-->>Client: 7. Server Hello + Server Digital Certificate
+    Client->>Server: Client Hello (Supported TLS version & cipher suites)
+    Server-->>Client: Server Hello + Server Digital Certificate
     opt Mutual TLS (mTLS)
-        Server-->>Client: 8. Request Client Certificate
-        Client->>Server: 9. Send Client Certificate & Certificate Verify
+        Server-->>Client: Request Client Certificate
+        Client->>Server: Send Client Certificate & Certificate Verify
     end
-    Client->>Server: 10. Key Exchange & Session Key Generation
+    Client->>Server: Key Exchange & Session Key Generation
     note over Client, Server: Secure Encrypted Channel Established (HTTPS)
     end
 
     %% Phase 4: Encrypted Data Transfer
-    rect rgb(255, 240, 245)
+    rect rgb(36, 29, 53)
     note over Client, Server: Phase 4: Data Transfer & Reassembly (Layer 7 / Layer 4)
-    Client->>Server: 11. Encrypted HTTP Request (GET / POST Packets)
-    Server-->>Client: 12. Encrypted HTTP Response (HTML / JSON Packets)
+    Client->>Server: Encrypted HTTP Request (GET / POST Packets)
+    Server-->>Client: Encrypted HTTP Response (HTML / JSON Packets)
     note over Client: Packets reassembled & validated via Checksums
     end
 
     %% Phase 5: Connection Termination
-    rect rgb(245, 245, 245)
+    rect rgb(28, 33, 41)
     note over Client, Server: Phase 5: Connection Termination (FIN-ACK)
-    Client->>Server: 13. FIN (Finished sending)
-    Server-->>Client: 14. ACK
-    Server-->>Client: 15. FIN (Finished sending)
-    Client->>Server: 16. ACK (Socket Closed)
+    Client->>Server: FIN (Finished sending)
+    Server-->>Client: ACK
+    Server-->>Client: FIN (Finished sending)
+    Client->>Server: ACK (Socket Closed)
     end
 ```
 
@@ -122,20 +565,20 @@ In standard TLS, **only the server's identity is authenticated** using a digital
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Client as Client (Browser / App)
+    participant Client as Client (Browser / App)
     participant Server as Web Server
 
-    Client->>Server: 1. Client Hello (Supported TLS versions & Ciphers)
-    Server-->>Client: 2. Server Hello + Server Certificate (Public Key)
+    Client->>Server: Client Hello (Supported TLS versions & Ciphers)
+    Server-->>Client: Server Hello + Server Certificate (Public Key)
     
     note over Client: Client verifies Server Certificate<br/>against trusted Root CAs (e.g. DigiCert)
     
-    Client->>Server: 3. Client Key Exchange (Pre-Master Secret encrypted with Server Public Key)
+    Client->>Server: Client Key Exchange (Pre-Master Secret encrypted with Server Public Key)
     
     note over Client, Server: Both compute matching Symmetric Session Keys
     
-    Client->>Server: 4. Finished (Encrypted with Session Key)
-    Server-->>Client: 5. Finished (Encrypted with Session Key)
+    Client->>Server: Finished (Encrypted with Session Key)
+    Server-->>Client: Finished (Encrypted with Session Key)
     
     note over Client, Server: 🔒 Secure Encrypted Channel Established (Server Authenticated Only)
 ```
@@ -153,22 +596,22 @@ In mTLS, **both the client and server present digital certificates** to authenti
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Client as Microservice / API Client
+    participant Client as Microservice / API Client
     participant Server as API Gateway / Server
 
-    Client->>Server: 1. Client Hello (Supported TLS versions & Ciphers)
-    Server-->>Client: 2. Server Hello + Server Certificate + Certificate Request
+    Client->>Server: Client Hello (Supported TLS versions & Ciphers)
+    Server-->>Client: Server Hello + Server Certificate + Certificate Request
     
     note over Client: Client verifies Server Certificate
     
-    Client->>Server: 3. Client Certificate + Client Key Exchange + Certificate Verify
+    Client->>Server: Client Certificate + Client Key Exchange + Certificate Verify
     
     note over Server: Server verifies Client Certificate<br/>against its trusted internal CAs
     
     note over Client, Server: Both compute matching Symmetric Session Keys
     
-    Client->>Server: 4. Finished (Encrypted with Session Key)
-    Server-->>Client: 5. Finished (Encrypted with Session Key)
+    Client->>Server: Finished (Encrypted with Session Key)
+    Server-->>Client: Finished (Encrypted with Session Key)
     
     note over Client, Server: 🔒 🛡️ Secure Channel Established (Mutually Authenticated)
 ```
